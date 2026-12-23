@@ -38,7 +38,7 @@ import org.apache.maven.plugins.annotations.Parameter;
 /**
  * Compare two architecture snapshots and produce a human-readable summary.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 @Mojo(name = "diff", threadSafe = true)
 @SuppressEoRule(SuppressEoRule.FIELDS_FINAL)

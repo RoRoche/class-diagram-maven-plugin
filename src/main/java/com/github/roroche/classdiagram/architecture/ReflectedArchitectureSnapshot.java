@@ -34,7 +34,7 @@ import org.cactoos.Scalar;
 /**
  * Architecture snapshot derived from classes.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 public final class ReflectedArchitectureSnapshot implements Scalar<ArchitectureSnapshot> {
 

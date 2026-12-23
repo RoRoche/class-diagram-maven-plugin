@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests for {@link SnapshotText}.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 final class SnapshotTextTest {
 

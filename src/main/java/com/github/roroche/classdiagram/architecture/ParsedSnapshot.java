@@ -34,7 +34,7 @@ import org.cactoos.Scalar;
 /**
  * Parsed architecture snapshot.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 public final class ParsedSnapshot implements Scalar<ArchitectureSnapshot> {
 

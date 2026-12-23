@@ -50,7 +50,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Tests for {@link SnapshotMojo}.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 @SuppressWarnings("PMD.AvoidAccessibilityAlteration")
 final class SnapshotMojoTest {
@@ -212,7 +212,7 @@ final class SnapshotMojoTest {
     /**
      * Assignment to a mojo field.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class Set implements Runnable {
 
@@ -254,7 +254,7 @@ final class SnapshotMojoTest {
     /**
      * Failure from mojo execution.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class Failure implements Scalar<MojoExecutionException> {
 
@@ -283,7 +283,7 @@ final class SnapshotMojoTest {
     /**
      * Broken project fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class BrokenProject extends MavenProject {
 
@@ -303,7 +303,7 @@ final class SnapshotMojoTest {
     /**
      * Compilable project fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class CompileProject extends MavenProject {
 
@@ -323,7 +323,7 @@ final class SnapshotMojoTest {
     /**
      * Recording log.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class RecordingLog implements Log {
 

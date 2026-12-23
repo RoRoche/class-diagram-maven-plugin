@@ -30,7 +30,7 @@ import org.cactoos.Scalar;
 /**
  * Valid diagram specifications.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 public final class ValidDiagramSpecs implements Scalar<List<DiagramSpec>> {
 

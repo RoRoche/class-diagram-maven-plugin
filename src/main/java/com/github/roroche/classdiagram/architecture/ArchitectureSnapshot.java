@@ -33,7 +33,7 @@ import java.util.Set;
  * @param interfaces Declared interfaces.
  * @param relationships Inheritance and implementation relationships.
  * @param dependencies Direct dependencies.
- * @since 0.0.6
+ * @since 0.0.5
  */
 @SuppressEoRule(SuppressEoRule.PUBLIC_CONTRACTS)
 public record ArchitectureSnapshot(

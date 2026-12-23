@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests for {@link ReflectedArchitectureSnapshot}.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 final class ReflectedArchitectureSnapshotTest {
 
@@ -172,7 +172,7 @@ final class ReflectedArchitectureSnapshotTest {
     /**
      * Contract fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     @FunctionalInterface
     private interface Contract {
@@ -184,7 +184,7 @@ final class ReflectedArchitectureSnapshotTest {
     /**
      * Parent fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     @SuppressWarnings("PMD.JUnitTestClassShouldBeFinal")
     private static class Parent {
@@ -198,7 +198,7 @@ final class ReflectedArchitectureSnapshotTest {
     /**
      * Child fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class Child extends Parent implements Contract {
 
@@ -221,7 +221,7 @@ final class ReflectedArchitectureSnapshotTest {
     /**
      * Primitive-only fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class OnlyPrimitive {
 
@@ -239,7 +239,7 @@ final class ReflectedArchitectureSnapshotTest {
     /**
      * Array fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class FieldOnlyArrayHolder {
 
@@ -258,7 +258,7 @@ final class ReflectedArchitectureSnapshotTest {
     /**
      * Return array fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class ReturnArrayHolder {
 
@@ -271,7 +271,7 @@ final class ReflectedArchitectureSnapshotTest {
     /**
      * Parameter array fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class ParameterArrayHolder {
 
@@ -287,7 +287,7 @@ final class ReflectedArchitectureSnapshotTest {
     /**
      * Constructor array fixture.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class ConstructorArrayHolder {
 

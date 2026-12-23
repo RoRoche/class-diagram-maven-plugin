@@ -34,7 +34,7 @@ import org.cactoos.list.ListOf;
 /**
  * URL class loader for a classpath.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 public final class ClassLoaderOfClasspath implements Scalar<URLClassLoader> {
 

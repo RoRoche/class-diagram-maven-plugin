@@ -54,7 +54,7 @@ import org.cactoos.scalar.Unchecked;
 /**
  * Generate a structural architecture snapshot from compiled project classes.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 @Mojo(
     name = "snapshot",

@@ -30,7 +30,7 @@ import org.cactoos.Scalar;
 /**
  * Whether a specification list contains a diagram without package.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 public final class SpecWithoutPackages implements Scalar<Boolean> {
 

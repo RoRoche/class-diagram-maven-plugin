@@ -44,7 +44,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Tests for {@link DiffMojo}.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 @SuppressWarnings("PMD.AvoidAccessibilityAlteration")
 final class DiffMojoTest {
@@ -152,7 +152,7 @@ final class DiffMojoTest {
     /**
      * Assignment to a mojo field.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class Set implements Runnable {
 
@@ -194,7 +194,7 @@ final class DiffMojoTest {
     /**
      * Failure from mojo execution.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class Failure {
 
@@ -222,7 +222,7 @@ final class DiffMojoTest {
     /**
      * Recording log.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class RecordingLog implements Log {
 

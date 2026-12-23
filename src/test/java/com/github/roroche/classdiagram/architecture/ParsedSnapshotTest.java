@@ -35,7 +35,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Tests for {@link ParsedSnapshot}.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 final class ParsedSnapshotTest {
 
@@ -84,7 +84,7 @@ final class ParsedSnapshotTest {
     /**
      * Parsing failure.
      *
-     * @since 0.0.6
+     * @since 0.0.5
      */
     private static final class Failure {
 

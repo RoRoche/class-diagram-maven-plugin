@@ -29,7 +29,7 @@ import org.cactoos.Scalar;
 /**
  * Architecture snapshot text.
  *
- * @since 0.0.6
+ * @since 0.0.5
  */
 public final class SnapshotText implements Scalar<String> {
 
