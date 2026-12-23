@@ -47,6 +47,8 @@ to generate PlantUML class diagrams.
 - Customize the output directory and file name
 - Fail the build when a configured diagram contains no classes
 - Integrate diagram generation into the Maven lifecycle
+- Capture architecture snapshots for pull request reviews
+- Compare snapshots to surface structural architecture changes
 
 ## 📥 Installation
 
@@ -345,6 +347,110 @@ A regular Maven build then generates the diagram:
 mvn verify
 ```
 
+### Create an architecture snapshot
+
+Generate a structural snapshot (classes, interfaces, relationships and direct dependencies):
+
+```shell
+mvn compile class-diagram:snapshot
+```
+
+Default output:
+
+```text
+target/class-diagrams/class-diagram.snapshot.txt
+```
+
+### Diff two architecture snapshots
+
+Compare a baseline snapshot with the current snapshot:
+
+```shell
+mvn class-diagram:diff \
+  -DclassDiagram.baselineSnapshot=target/class-diagrams/base.snapshot.txt \
+  -DclassDiagram.snapshotFile=target/class-diagrams/class-diagram.snapshot.txt
+```
+
+Default output:
+
+```text
+target/class-diagrams/class-diagram.diff.txt
+```
+
+Example diff:
+
+```text
++ 1 interface added
++ 2 relationships added
+- 1 direct dependency removed
+```
+
+### Production-ready CI flow for architecture diff
+
+A robust CI flow generates one snapshot for the base commit, one snapshot for the PR
+head, then fails or reports based on the diff:
+
+```shell
+# base branch/commit
+mvn -B -ntp -DskipTests compile class-diagram:snapshot \
+  -DclassDiagram.snapshotFile=target/class-diagrams/base.snapshot.txt
+
+# current branch/commit
+mvn -B -ntp -DskipTests compile class-diagram:snapshot \
+  -DclassDiagram.snapshotFile=target/class-diagrams/head.snapshot.txt
+
+# compare and fail on structural drift
+mvn -B -ntp class-diagram:diff \
+  -DclassDiagram.baselineSnapshot=target/class-diagrams/base.snapshot.txt \
+  -DclassDiagram.snapshotFile=target/class-diagrams/head.snapshot.txt \
+  -DclassDiagram.diffFile=target/class-diagrams/pr-architecture.diff.txt \
+  -DfailOnChange=true
+```
+
+In this repository, `.github/workflows/architecture-diff.yml` already implements this
+pattern and posts the diff directly in pull request comments for continuous architecture
+review.
+
+### Production-ready Maven configuration example
+
+You can bind snapshot and diff execution into lifecycle phases for architecture gates:
+
+```xml
+<plugin>
+    <groupId>com.github.roroche</groupId>
+    <artifactId>class-diagram-maven-plugin</artifactId>
+    <version>${latest.version}</version>
+    <executions>
+        <execution>
+            <id>snapshot-architecture</id>
+            <phase>process-classes</phase>
+            <goals>
+                <goal>snapshot</goal>
+            </goals>
+            <configuration>
+                <packages>
+                    <package>com.mycompany.app</package>
+                </packages>
+                <snapshotFile>${project.build.directory}/class-diagrams/head.snapshot.txt</snapshotFile>
+            </configuration>
+        </execution>
+        <execution>
+            <id>diff-architecture</id>
+            <phase>verify</phase>
+            <goals>
+                <goal>diff</goal>
+            </goals>
+            <configuration>
+                <baselineSnapshot>${project.build.directory}/class-diagrams/base.snapshot.txt</baselineSnapshot>
+                <snapshotFile>${project.build.directory}/class-diagrams/head.snapshot.txt</snapshotFile>
+                <diffFile>${project.build.directory}/class-diagrams/class-diagram.diff.txt</diffFile>
+                <failOnChange>true</failOnChange>
+            </configuration>
+        </execution>
+    </executions>
+</plugin>
+```
+
 ### Configuration reference
 
 | Parameter | Default | Description |
@@ -357,6 +463,10 @@ mvn verify
 | `perPackage` | `false` | Generate one diagram for each configured package |
 | `failOnEmpty` | `true` | Fail the Maven build when no class matches a diagram |
 | `diagrams` | — | Explicit named diagram configurations |
+| `snapshotFile` | `${project.build.directory}/class-diagrams/class-diagram.snapshot.txt` | Snapshot output file for `class-diagram:snapshot` |
+| `baselineSnapshot` | `${project.build.directory}/class-diagrams/class-diagram-baseline.snapshot.txt` | Baseline snapshot input file for `class-diagram:diff` |
+| `diffFile` | `${project.build.directory}/class-diagrams/class-diagram.diff.txt` | Diff output file for `class-diagram:diff` |
+| `failOnChange` | `false` | Fail `class-diagram:diff` when a structural change is detected |
 
 ### Complete example
 
