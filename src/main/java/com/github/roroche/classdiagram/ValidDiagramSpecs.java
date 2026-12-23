@@ -25,10 +25,7 @@ package com.github.roroche.classdiagram;
 
 import com.github.roroche.classdiagram.spec.DiagramSpec;
 import java.util.List;
-import org.cactoos.Func;
 import org.cactoos.Scalar;
-import org.cactoos.scalar.Or;
-import org.cactoos.scalar.Unchecked;
 
 /**
  * Valid diagram specifications.
@@ -54,18 +51,26 @@ public final class ValidDiagramSpecs implements Scalar<List<DiagramSpec>> {
     @Override
     public List<DiagramSpec> value() throws Exception {
         final List<DiagramSpec> value = this.specs.value();
-        if (
-            value.isEmpty() || new Unchecked<>(
-                new Or(
-                    (Func<DiagramSpec, Boolean>) item -> item.packages().isEmpty(),
-                    value
-                )
-            ).value()
-        ) {
+        boolean invalid = value.isEmpty();
+        if (!invalid) {
+            invalid = ValidDiagramSpecs.hasSpecWithoutPackage(value);
+        }
+        if (invalid) {
             throw new IllegalArgumentException(
                 "Configure at least one package to analyze"
             );
         }
         return value;
+    }
+
+    private static boolean hasSpecWithoutPackage(final List<DiagramSpec> values) {
+        boolean found = false;
+        for (final DiagramSpec spec : values) {
+            if (spec.packages().isEmpty()) {
+                found = true;
+                break;
+            }
+        }
+        return found;
     }
 }

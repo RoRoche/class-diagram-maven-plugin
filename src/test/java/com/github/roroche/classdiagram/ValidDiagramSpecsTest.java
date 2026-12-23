@@ -65,20 +65,24 @@ final class ValidDiagramSpecsTest {
             "Missing packages should be rejected",
             Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> new ValidDiagramSpecs(
-                    () -> new ListOf<>(
-                        new DiagramSpec(
-                            "one",
-                            new ListOf<>(),
-                            new ListOf<>(),
-                            new ListOf<>(),
-                            Path.of("target/one.puml"),
-                            new MemberOptions()
-                        )
-                    )
-                ).value()
+                ValidDiagramSpecsTest::invalidSpecs
             ).getMessage(),
             Matchers.is("Configure at least one package to analyze")
         );
+    }
+
+    private static void invalidSpecs() throws Exception {
+        new ValidDiagramSpecs(
+            () -> new ListOf<>(
+                new DiagramSpec(
+                    "one",
+                    new ListOf<>(),
+                    new ListOf<>(),
+                    new ListOf<>(),
+                    Path.of("target/one.puml"),
+                    new MemberOptions()
+                )
+            )
+        ).value();
     }
 }
