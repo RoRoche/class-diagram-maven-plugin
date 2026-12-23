@@ -22,6 +22,6 @@
  * SOFTWARE.
  */
 /**
- * Maven plugin entry point for generating class diagrams.
+ * Maven plugin entry points for generating class diagrams and architecture diffs.
  */
 package com.github.roroche.classdiagram;
