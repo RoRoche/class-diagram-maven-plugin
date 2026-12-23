@@ -60,107 +60,128 @@ public final class ArchitectureDiffText implements Scalar<String> {
         this.current = current;
     }
 
-    // @checkstyle CyclomaticComplexityCheck (200 lines)
-    // @checkstyle NPathComplexityCheck (200 lines)
-    // @checkstyle AvoidInlineConditionalsCheck (200 lines)
     @Override
-    @SuppressWarnings({
-        "PMD.CognitiveComplexity",
-        "PMD.NPathComplexity"
-    })
     public String value() {
         final List<String> lines = new ArrayList<>(0);
         final Set<String> classadded = new TreeSet<>(this.current.classes());
         classadded.removeAll(this.baseline.classes());
-        final Set<String> classremoved = new TreeSet<>(this.baseline.classes());
-        classremoved.removeAll(this.current.classes());
         final Set<String> ifaceadded = new TreeSet<>(this.current.interfaces());
         ifaceadded.removeAll(this.baseline.interfaces());
-        final Set<String> ifaceremoved = new TreeSet<>(this.baseline.interfaces());
-        ifaceremoved.removeAll(this.current.interfaces());
         final Set<String> reladded = new TreeSet<>(this.current.relationships());
         reladded.removeAll(this.baseline.relationships());
-        final Set<String> relremoved = new TreeSet<>(this.baseline.relationships());
-        relremoved.removeAll(this.current.relationships());
         final Set<String> depadded = new TreeSet<>(this.current.dependencies());
         depadded.removeAll(this.baseline.dependencies());
+        final Set<String> classremoved = new TreeSet<>(this.baseline.classes());
+        classremoved.removeAll(this.current.classes());
+        final Set<String> ifaceremoved = new TreeSet<>(this.baseline.interfaces());
+        ifaceremoved.removeAll(this.current.interfaces());
+        final Set<String> relremoved = new TreeSet<>(this.baseline.relationships());
+        relremoved.removeAll(this.current.relationships());
         final Set<String> depremoved = new TreeSet<>(this.baseline.dependencies());
         depremoved.removeAll(this.current.dependencies());
-        if (!classadded.isEmpty()) {
-            lines.add(
-                String.format(
-                    "+ %d class%s added",
-                    classadded.size(),
-                    classadded.size() == 1 ? "" : "es"
-                )
-            );
-        }
-        if (!ifaceadded.isEmpty()) {
-            lines.add(
-                String.format(
-                    "+ %d interface%s added",
-                    ifaceadded.size(),
-                    ifaceadded.size() == 1 ? "" : "s"
-                )
-            );
-        }
-        if (!reladded.isEmpty()) {
-            lines.add(
-                String.format(
-                    "+ %d relationship%s added",
-                    reladded.size(),
-                    reladded.size() == 1 ? "" : "s"
-                )
-            );
-        }
-        if (!depadded.isEmpty()) {
-            lines.add(
-                String.format(
-                    "+ %d direct dependenc%s added",
-                    depadded.size(),
-                    depadded.size() == 1 ? "y" : "ies"
-                )
-            );
-        }
-        if (!classremoved.isEmpty()) {
-            lines.add(
-                String.format(
-                    "- %d class%s removed",
-                    classremoved.size(),
-                    classremoved.size() == 1 ? "" : "es"
-                )
-            );
-        }
-        if (!ifaceremoved.isEmpty()) {
-            lines.add(
-                String.format(
-                    "- %d interface%s removed",
-                    ifaceremoved.size(),
-                    ifaceremoved.size() == 1 ? "" : "s"
-                )
-            );
-        }
-        if (!relremoved.isEmpty()) {
-            lines.add(
-                String.format(
-                    "- %d relationship%s removed",
-                    relremoved.size(),
-                    relremoved.size() == 1 ? "" : "s"
-                )
-            );
-        }
-        if (!depremoved.isEmpty()) {
-            lines.add(
-                String.format(
-                    "- %d direct dependenc%s removed",
-                    depremoved.size(),
-                    depremoved.size() == 1 ? "y" : "ies"
-                )
-            );
-        }
+        this.addChangeLine(
+            lines,
+            '+',
+            classadded,
+            "class",
+            "",
+            "es"
+        );
+        this.addChangeLine(
+            lines,
+            '+',
+            ifaceadded,
+            "interface",
+            "",
+            "s"
+        );
+        this.addChangeLine(
+            lines,
+            '+',
+            reladded,
+            "relationship",
+            "",
+            "s"
+        );
+        this.addChangeLine(
+            lines,
+            '+',
+            depadded,
+            "direct dependenc",
+            "y",
+            "ies"
+        );
+        this.addChangeLine(
+            lines,
+            '-',
+            classremoved,
+            "class",
+            "",
+            "es"
+        );
+        this.addChangeLine(
+            lines,
+            '-',
+            ifaceremoved,
+            "interface",
+            "",
+            "s"
+        );
+        this.addChangeLine(
+            lines,
+            '-',
+            relremoved,
+            "relationship",
+            "",
+            "s"
+        );
+        this.addChangeLine(
+            lines,
+            '-',
+            depremoved,
+            "direct dependenc",
+            "y",
+            "ies"
+        );
         if (lines.isEmpty()) {
             lines.add("No structural changes.");
         }
         return String.format("%s%n", String.join(System.lineSeparator(), lines));
+    }
+
+    // @checkstyle ParameterNumberCheck (30 lines)
+    // @checkstyle NonStaticMethodCheck (30 lines)
+    void addChangeLine(
+        final List<String> lines,
+        final char marker,
+        final Set<String> changes,
+        final String label,
+        final String singularsuffix,
+        final String pluralsuffix
+    ) {
+        if (!changes.isEmpty()) {
+            final String suffix;
+            if (changes.size() == 1) {
+                suffix = singularsuffix;
+            } else {
+                suffix = pluralsuffix;
+            }
+            final String verb;
+            if (marker == '+') {
+                verb = "added";
+            } else {
+                verb = "removed";
+            }
+            lines.add(
+                String.format(
+                    "%s %d %s%s %s",
+                    marker,
+                    changes.size(),
+                    label,
+                    suffix,
+                    verb
+                )
+            );
+        }
     }
 }

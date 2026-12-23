@@ -39,6 +39,11 @@ import org.cactoos.Scalar;
 public final class ReflectedArchitectureSnapshot implements Scalar<ArchitectureSnapshot> {
 
     /**
+     * Relationship/dependency line format.
+     */
+    private final String line;
+
+    /**
      * Classes to inspect.
      */
     private final List<Class<?>> types;
@@ -51,105 +56,21 @@ public final class ReflectedArchitectureSnapshot implements Scalar<ArchitectureS
     // @checkstyle ConstructorsCodeFreeCheck (3 lines)
     public ReflectedArchitectureSnapshot(final List<Class<?>> types) {
         this.types = List.copyOf(types);
+        this.line = "%s -> %s";
     }
 
-    // @checkstyle CyclomaticComplexityCheck (500 lines)
-    // @checkstyle ExecutableStatementCountCheck (500 lines)
-    // @checkstyle JavaNCSSCheck (500 lines)
-    // @checkstyle NPathComplexityCheck (500 lines)
-    // @checkstyle NestedIfDepthCheck (500 lines)
-    // @checkstyle NestedForDepthCheck (500 lines)
     @Override
-    @SuppressWarnings({
-        "PMD.CognitiveComplexity",
-        "PMD.NPathComplexity",
-        "PMD.AvoidDeeplyNestedIfStmts",
-        "PMD.NcssCount"
-    })
     public ArchitectureSnapshot value() {
-        final Set<String> classes = new TreeSet<>();
-        final Set<String> interfaces = new TreeSet<>();
-        for (final Class<?> item : this.types) {
-            if (item.isInterface()) {
-                interfaces.add(item.getName());
-            } else {
-                classes.add(item.getName());
-            }
-        }
+        final Set<String> classes = this.classes();
+        final Set<String> interfaces = this.interfaces();
         final Set<String> eligible = new TreeSet<>();
         eligible.addAll(classes);
         eligible.addAll(interfaces);
         final Set<String> rels = new TreeSet<>();
         final Set<String> dependencies = new TreeSet<>();
         for (final Class<?> item : this.types) {
-            final String source = item.getName();
-            final Class<?> parent = item.getSuperclass();
-            if (parent != null && !Object.class.equals(parent)) {
-                final String target = parent.getName();
-                if (eligible.contains(target) && !source.equals(target)) {
-                    rels.add(String.format("%s -> %s", source, target));
-                }
-            }
-            for (final Class<?> contract : item.getInterfaces()) {
-                final String target = contract.getName();
-                if (eligible.contains(target) && !source.equals(target)) {
-                    rels.add(String.format("%s -> %s", source, target));
-                }
-            }
-            for (final Field field : item.getDeclaredFields()) {
-                Class<?> target = field.getType();
-                while (target.isArray()) {
-                    target = target.getComponentType();
-                }
-                if (!target.isPrimitive()) {
-                    final String name = target.getName();
-                    if (eligible.contains(name) && !source.equals(name)) {
-                        dependencies.add(String.format("%s -> %s", source, name));
-                    }
-                }
-            }
-            for (final Method method : item.getDeclaredMethods()) {
-                if (!method.isSynthetic()) {
-                    Class<?> target = method.getReturnType();
-                    while (target.isArray()) {
-                        target = target.getComponentType();
-                    }
-                    if (!target.isPrimitive()) {
-                        final String name = target.getName();
-                        if (eligible.contains(name) && !source.equals(name)) {
-                            dependencies.add(String.format("%s -> %s", source, name));
-                        }
-                    }
-                    for (final Class<?> parameter : method.getParameterTypes()) {
-                        target = parameter;
-                        while (target.isArray()) {
-                            target = target.getComponentType();
-                        }
-                        if (!target.isPrimitive()) {
-                            final String name = target.getName();
-                            if (eligible.contains(name) && !source.equals(name)) {
-                                dependencies.add(String.format("%s -> %s", source, name));
-                            }
-                        }
-                    }
-                }
-            }
-            for (final Constructor<?> constructor : item.getDeclaredConstructors()) {
-                if (!constructor.isSynthetic()) {
-                    for (final Class<?> parameter : constructor.getParameterTypes()) {
-                        Class<?> target = parameter;
-                        while (target.isArray()) {
-                            target = target.getComponentType();
-                        }
-                        if (!target.isPrimitive()) {
-                            final String name = target.getName();
-                            if (eligible.contains(name) && !source.equals(name)) {
-                                dependencies.add(String.format("%s -> %s", source, name));
-                            }
-                        }
-                    }
-                }
-            }
+            this.addRelations(item, eligible, rels);
+            this.addDependencies(item, eligible, dependencies);
         }
         return new ArchitectureSnapshot(
             classes,
@@ -157,5 +78,99 @@ public final class ReflectedArchitectureSnapshot implements Scalar<ArchitectureS
             rels,
             dependencies
         );
+    }
+
+    Set<String> classes() {
+        final Set<String> classes = new TreeSet<>();
+        for (final Class<?> item : this.types) {
+            if (!item.isInterface()) {
+                classes.add(item.getName());
+            }
+        }
+        return classes;
+    }
+
+    Set<String> interfaces() {
+        final Set<String> interfaces = new TreeSet<>();
+        for (final Class<?> item : this.types) {
+            if (item.isInterface()) {
+                interfaces.add(item.getName());
+            }
+        }
+        return interfaces;
+    }
+
+    void addRelations(
+        final Class<?> item,
+        final Set<String> eligible,
+        final Set<String> rels
+    ) {
+        final String source = item.getName();
+        final Class<?> parent = item.getSuperclass();
+        if (parent != null && !Object.class.equals(parent)) {
+            this.addLine(source, parent.getName(), eligible, rels);
+        }
+        for (final Class<?> contract : item.getInterfaces()) {
+            this.addLine(source, contract.getName(), eligible, rels);
+        }
+    }
+
+    void addDependencies(
+        final Class<?> item,
+        final Set<String> eligible,
+        final Set<String> dependencies
+    ) {
+        final String source = item.getName();
+        for (final Field field : item.getDeclaredFields()) {
+            this.addDependency(source, field.getType(), eligible, dependencies);
+        }
+        for (final Method method : item.getDeclaredMethods()) {
+            if (!method.isSynthetic()) {
+                this.addDependency(
+                    source,
+                    method.getReturnType(),
+                    eligible,
+                    dependencies
+                );
+                for (final Class<?> parameter : method.getParameterTypes()) {
+                    this.addDependency(source, parameter, eligible, dependencies);
+                }
+            }
+        }
+        for (final Constructor<?> constructor : item.getDeclaredConstructors()) {
+            if (!constructor.isSynthetic()) {
+                for (final Class<?> parameter : constructor.getParameterTypes()) {
+                    this.addDependency(source, parameter, eligible, dependencies);
+                }
+            }
+        }
+    }
+
+    // @checkstyle ParameterNumberCheck (20 lines)
+    void addDependency(
+        final String source,
+        final Class<?> rawtarget,
+        final Set<String> eligible,
+        final Set<String> dependencies
+    ) {
+        Class<?> target = rawtarget;
+        while (target.isArray()) {
+            target = target.getComponentType();
+        }
+        if (!target.isPrimitive()) {
+            this.addLine(source, target.getName(), eligible, dependencies);
+        }
+    }
+
+    // @checkstyle ParameterNumberCheck (20 lines)
+    void addLine(
+        final String source,
+        final String target,
+        final Set<String> eligible,
+        final Set<String> lines
+    ) {
+        if (eligible.contains(target) && !source.equals(target)) {
+            lines.add(String.format(this.line, source, target));
+        }
     }
 }

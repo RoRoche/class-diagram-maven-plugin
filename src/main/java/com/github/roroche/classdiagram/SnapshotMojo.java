@@ -154,14 +154,16 @@ public final class SnapshotMojo extends AbstractMojo {
                 this.perPackage,
                 new MemberOptions()
             ).value();
-            if (
-                specs.isEmpty() || new Unchecked<>(
+            boolean missing = specs.isEmpty();
+            if (!missing) {
+                missing = new Unchecked<>(
                     new Or(
                         (Func<DiagramSpec, Boolean>) item -> item.packages().isEmpty(),
                         specs
                     )
-                ).value()
-            ) {
+                ).value();
+            }
+            if (missing) {
                 throw new IllegalArgumentException(
                     "Configure at least one package to analyze"
                 );

@@ -40,12 +40,12 @@ jobs:
           git worktree add ../base "${{ github.event.pull_request.base.sha }}"
           (
             cd ../base
-            mvn -B -ntp -DskipTests compile class-diagram:snapshot \
+            mvn -B -ntp -DskipTests compile com.github.roroche:class-diagram-maven-plugin:0.0.1-SNAPSHOT:snapshot \
               -DclassDiagram.snapshotFile=target/class-diagrams/base.snapshot.txt
           )
           cp ../base/target/class-diagrams/base.snapshot.txt target/class-diagrams/base.snapshot.txt
           git worktree remove ../base --force
-          mvn -B -ntp -DskipTests compile class-diagram:snapshot \
+          mvn -B -ntp -DskipTests compile com.github.roroche:class-diagram-maven-plugin:0.0.1-SNAPSHOT:snapshot \
             -DclassDiagram.snapshotFile=target/class-diagrams/head.snapshot.txt
 
       - name: Compute architecture diff
