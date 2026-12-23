@@ -36,7 +36,6 @@ import com.github.roroche.classdiagram.spec.DiagramSpecs;
 import com.github.roroche.eorules.SuppressEoRule;
 import java.io.File;
 import java.io.IOException;
-import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -49,10 +48,6 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProject;
-import org.cactoos.Func;
-import org.cactoos.iterable.Mapped;
-import org.cactoos.list.ListOf;
-import org.cactoos.scalar.Or;
 import org.cactoos.scalar.Unchecked;
 
 /**
@@ -165,44 +160,30 @@ public final class GenerateMojo extends AbstractMojo {
     @Override
     public void execute() throws MojoExecutionException {
         try {
-            final List<DiagramSpec> specs = new DiagramSpecs(
-                this.packages,
-                this.excludePackages,
-                this.excludeClasses,
-                this.diagrams,
-                this.outputDirectory,
-                this.fileName,
-                this.perPackage,
-                new MemberOptionsOverride(
-                    new MemberOptionsOfLevel(this.descriptionLevel).value(),
-                    this.includeFields,
-                    this.includeConstructors,
-                    this.includeMethods
-                ).value()
-            ).value();
-            if (
-                specs.isEmpty() || new Unchecked<>(
-                    new Or(
-                        (Func<DiagramSpec, Boolean>) item -> item.packages().isEmpty(),
-                        specs
+            final List<DiagramSpec> specs = new Unchecked<>(
+                new ValidDiagramSpecs(
+                    new DiagramSpecs(
+                        this.packages,
+                        this.excludePackages,
+                        this.excludeClasses,
+                        this.diagrams,
+                        this.outputDirectory,
+                        this.fileName,
+                        this.perPackage,
+                        new MemberOptionsOverride(
+                            new MemberOptionsOfLevel(this.descriptionLevel).value(),
+                            this.includeFields,
+                            this.includeConstructors,
+                            this.includeMethods
+                        ).value()
                     )
-                ).value()
-            ) {
-                throw new IllegalArgumentException(
-                    "Configure at least one package to analyze"
-                );
-            }
+                )
+            ).value();
             final List<String> classpath = new Classpath(this.project);
             try (
-                URLClassLoader loader = new URLClassLoader(
-                    new ListOf<>(
-                        new Mapped<>(
-                            entry -> Path.of(entry).toUri().toURL(),
-                            classpath
-                        )
-                    ).toArray(URL[]::new),
-                    Thread.currentThread().getContextClassLoader()
-                )
+                URLClassLoader loader = new Unchecked<>(
+                    new ClassLoaderOfClasspath(classpath)
+                ).value()
             ) {
                 for (final DiagramSpec spec : specs) {
                     final Path output = new GeneratedDiagram(
