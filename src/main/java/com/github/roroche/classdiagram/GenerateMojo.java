@@ -29,14 +29,12 @@ import com.github.roroche.classdiagram.configuration.MemberOptionsOfLevel;
 import com.github.roroche.classdiagram.configuration.MemberOptionsOverride;
 import com.github.roroche.classdiagram.diagram.PlantUmlDiagram;
 import com.github.roroche.classdiagram.files.GeneratedDiagram;
-import com.github.roroche.classdiagram.metadata.ClassGraphClasses;
 import com.github.roroche.classdiagram.metadata.Classpath;
 import com.github.roroche.classdiagram.spec.DiagramSpec;
 import com.github.roroche.classdiagram.spec.DiagramSpecs;
 import com.github.roroche.eorules.SuppressEoRule;
 import java.io.File;
 import java.io.IOException;
-import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -179,24 +177,22 @@ public final class GenerateMojo extends AbstractMojo {
                     )
                 )
             ).value();
-            final List<String> classpath = new Classpath(this.project);
-            try (
-                URLClassLoader loader = new Unchecked<>(
-                    new ClassLoaderOfClasspath(classpath)
-                ).value()
-            ) {
-                for (final DiagramSpec spec : specs) {
-                    final Path output = new GeneratedDiagram(
-                        new PlantUmlDiagram(
-                            spec.name(),
-                            new ClassGraphClasses(spec, classpath, loader),
-                            this.failOnEmpty,
-                            spec.members()
-                        ),
-                        spec.output()
-                    ).value();
-                    this.getLog().info(String.format("Generated %s", output));
-                }
+            final List<ScannedSpec> scanned = new ScannedDiagramSpecs(
+                new Classpath(this.project),
+                () -> specs,
+                this.failOnEmpty
+            ).value();
+            for (final ScannedSpec spec : scanned) {
+                final Path output = new GeneratedDiagram(
+                    new PlantUmlDiagram(
+                        spec.spec().name(),
+                        () -> spec.classes(),
+                        this.failOnEmpty,
+                        spec.spec().members()
+                    ),
+                    spec.spec().output()
+                ).value();
+                this.getLog().info(String.format("Generated %s", output));
             }
         } catch (final DependencyResolutionRequiredException err) {
             throw new MojoExecutionException("Cannot resolve project classpath", err);

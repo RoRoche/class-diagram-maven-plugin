@@ -29,14 +29,12 @@ import com.github.roroche.classdiagram.architecture.SnapshotText;
 import com.github.roroche.classdiagram.configuration.DiagramConfiguration;
 import com.github.roroche.classdiagram.configuration.MemberOptions;
 import com.github.roroche.classdiagram.files.GeneratedDiagram;
-import com.github.roroche.classdiagram.metadata.ClassGraphClasses;
 import com.github.roroche.classdiagram.metadata.Classpath;
 import com.github.roroche.classdiagram.spec.DiagramSpec;
 import com.github.roroche.classdiagram.spec.DiagramSpecs;
 import com.github.roroche.eorules.SuppressEoRule;
 import java.io.File;
 import java.io.IOException;
-import java.net.URLClassLoader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -152,55 +150,39 @@ public final class SnapshotMojo extends AbstractMojo {
                     )
                 )
             ).value();
-            final List<String> classpath = new Classpath(this.project);
-            try (
-                URLClassLoader loader = new Unchecked<>(
-                    new ClassLoaderOfClasspath(classpath)
-                ).value()
-            ) {
-                final Set<String> classes = new TreeSet<>();
-                final Set<String> interfaces = new TreeSet<>();
-                final Set<String> rels = new TreeSet<>();
-                final Set<String> dependencies = new TreeSet<>();
-                for (final DiagramSpec spec : specs) {
-                    final List<Class<?>> found = new ClassGraphClasses(
-                        spec,
-                        classpath,
-                        loader
-                    ).value();
-                    if (this.failOnEmpty && found.isEmpty()) {
-                        throw new IllegalStateException(
-                            String.format(
-                                "No classes found for diagram '%s'",
-                                spec.name()
-                            )
-                        );
-                    }
-                    final ArchitectureSnapshot snapshot = new ReflectedArchitectureSnapshot(
-                        found
-                    ).value();
-                    classes.addAll(snapshot.classes());
-                    interfaces.addAll(snapshot.interfaces());
-                    rels.addAll(snapshot.relationships());
-                    dependencies.addAll(snapshot.dependencies());
-                }
-                this.getLog().info(
-                    String.format(
-                        "Generated %s",
-                        new GeneratedDiagram(
-                            () -> new SnapshotText(
-                                new ArchitectureSnapshot(
-                                    classes,
-                                    interfaces,
-                                    rels,
-                                    dependencies
-                                )
-                            ).value(),
-                            this.snapshotFile.toPath()
-                        ).value()
-                    )
-                );
+            final Set<String> classes = new TreeSet<>();
+            final Set<String> interfaces = new TreeSet<>();
+            final Set<String> rels = new TreeSet<>();
+            final Set<String> dependencies = new TreeSet<>();
+            for (final ScannedSpec spec : new ScannedDiagramSpecs(
+                new Classpath(this.project),
+                () -> specs,
+                this.failOnEmpty
+            ).value()) {
+                final ArchitectureSnapshot snapshot = new ReflectedArchitectureSnapshot(
+                    spec.classes()
+                ).value();
+                classes.addAll(snapshot.classes());
+                interfaces.addAll(snapshot.interfaces());
+                rels.addAll(snapshot.relationships());
+                dependencies.addAll(snapshot.dependencies());
             }
+            this.getLog().info(
+                String.format(
+                    "Generated %s",
+                    new GeneratedDiagram(
+                        () -> new SnapshotText(
+                            new ArchitectureSnapshot(
+                                classes,
+                                interfaces,
+                                rels,
+                                dependencies
+                            )
+                        ).value(),
+                        this.snapshotFile.toPath()
+                    ).value()
+                )
+            );
         } catch (final DependencyResolutionRequiredException err) {
             throw new MojoExecutionException("Cannot resolve project classpath", err);
         } catch (
