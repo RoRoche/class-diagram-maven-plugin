@@ -37,6 +37,9 @@ mise run lint:java
 mise run lint:node
 mise run lint:python
 
+# mutation testing (must stay at 100 percent)
+mise run mutation
+
 # auto-fixes used in this repo
 mise run lint-fix
 ```
@@ -73,5 +76,8 @@ Package responsibilities:
 - **Member-option precedence is intentional and tested**: global `descriptionLevel` → global `include*` overrides → per-diagram `descriptionLevel` override → per-diagram `include*` overrides.
 - **Architecture tests enforce structural rules** (`ArchitectureTest` + eorules): keep classes abstract/final and avoid static/private methods plus getters/setters, unless a targeted annotation explicitly suppresses the rule.
 - **Qulice and JTCop are required quality gates**: design changes must remain compatible with `mvn qulice:check` and `mvn jtcop:check` (also included in `mise run lint:java`).
+- **Quality bar is strict**: keep code coverage at 100 percent and mutation score at 100 percent (run `mise run test` and `mise run mutation` before finalizing non-trivial changes).
+- **Tests follow Yegor's single-statement style**: prefer one assertion per test method and avoid Arrange/Act/Assert templates.
+- **Collections follow Cactoos style**: when creating lists, use `new ListOf<>(...)` instead of `List.of(...)`.
 - **Java source headers are mandatory**: Maven checks and formats license headers (`license:check` / `license:format`).
 - **Integration tests live in `src/it`** and run through `maven-invoker-plugin` during `verify` (with `verify.groovy` post-build assertions).

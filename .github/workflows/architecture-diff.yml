@@ -1,0 +1,104 @@
+---
+name: Architecture Diff
+
+on:
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  architecture-diff:
+    name: Diff architecture on pull request
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout pull request branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Install development tools
+        uses: jdx/mise-action@v5
+        with:
+          install_args: java maven
+
+      - name: Build and install plugin in local repository
+        run: mvn -B -ntp -DskipTests install
+
+      - name: Generate baseline and current snapshots
+        shell: bash
+        run: |
+          mkdir -p target/class-diagrams
+          git worktree add ../base "${{ github.event.pull_request.base.sha }}"
+          (
+            cd ../base
+            mvn -B -ntp -DskipTests compile class-diagram:snapshot \
+              -DclassDiagram.snapshotFile=target/class-diagrams/base.snapshot.txt
+          )
+          cp ../base/target/class-diagrams/base.snapshot.txt target/class-diagrams/base.snapshot.txt
+          git worktree remove ../base --force
+          mvn -B -ntp -DskipTests compile class-diagram:snapshot \
+            -DclassDiagram.snapshotFile=target/class-diagrams/head.snapshot.txt
+
+      - name: Compute architecture diff
+        run: |
+          mvn -B -ntp class-diagram:diff \
+            -DclassDiagram.baselineSnapshot=target/class-diagrams/base.snapshot.txt \
+            -DclassDiagram.snapshotFile=target/class-diagrams/head.snapshot.txt \
+            -DclassDiagram.diffFile=target/class-diagrams/pr-architecture.diff.txt
+
+      - name: Publish architecture diff in pull request
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- class-diagram-architecture-diff -->';
+            const diff = fs.readFileSync(
+              'target/class-diagrams/pr-architecture.diff.txt',
+              'utf8'
+            ).trim();
+            const body = [
+              marker,
+              '## Continuous Architecture Review',
+              '',
+              '```text',
+              diff,
+              '```'
+            ].join('\n');
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number
+              }
+            );
+            const previous = comments.find(
+              comment =>
+                comment.user?.type === 'Bot'
+                && comment.body
+                && comment.body.includes(marker)
+            );
+            if (previous) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: previous.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body
+              });
+            }
