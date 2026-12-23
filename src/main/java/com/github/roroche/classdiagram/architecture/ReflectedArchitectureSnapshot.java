@@ -138,10 +138,8 @@ public final class ReflectedArchitectureSnapshot implements Scalar<ArchitectureS
             }
         }
         for (final Constructor<?> constructor : item.getDeclaredConstructors()) {
-            if (!constructor.isSynthetic()) {
-                for (final Class<?> parameter : constructor.getParameterTypes()) {
-                    this.addDependency(source, parameter, eligible, dependencies);
-                }
+            for (final Class<?> parameter : constructor.getParameterTypes()) {
+                this.addDependency(source, parameter, eligible, dependencies);
             }
         }
     }

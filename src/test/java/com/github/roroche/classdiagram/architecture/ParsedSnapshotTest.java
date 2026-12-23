@@ -81,6 +81,20 @@ final class ParsedSnapshotTest {
         );
     }
 
+    @Test
+    void ignoresBlankLines(@TempDir final Path temp) throws Exception {
+        final Path file = temp.resolve("blank-lines.snapshot.txt");
+        Files.writeString(
+            file,
+            String.format("%s%n%n%s%n", "# class-diagram snapshot v1", "class a.A")
+        );
+        MatcherAssert.assertThat(
+            "Blank lines should not affect parsed content",
+            new ParsedSnapshot(file).value().classes(),
+            Matchers.is(Set.of("a.A"))
+        );
+    }
+
     /**
      * Parsing failure.
      *

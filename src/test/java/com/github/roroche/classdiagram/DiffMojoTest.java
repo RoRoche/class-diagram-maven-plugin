@@ -124,6 +124,32 @@ final class DiffMojoTest {
     }
 
     @Test
+    void allowsNoChangeWhenFailOnChangeEnabled(@TempDir final Path temp) throws Exception {
+        final Path baseline = temp.resolve("baseline.snapshot.txt");
+        final Path snapshot = temp.resolve("snapshot.snapshot.txt");
+        final Path diff = temp.resolve("diff.txt");
+        Files.writeString(
+            baseline,
+            String.format("%s%n%s%n", "# class-diagram snapshot v1", "class a.A")
+        );
+        Files.writeString(
+            snapshot,
+            String.format("%s%n%s%n", "# class-diagram snapshot v1", "class a.A")
+        );
+        final DiffMojo mojo = new DiffMojo();
+        new DiffMojoTest.Set(mojo, "baselineSnapshot", baseline.toFile()).run();
+        new DiffMojoTest.Set(mojo, "snapshotFile", snapshot.toFile()).run();
+        new DiffMojoTest.Set(mojo, "diffFile", diff.toFile()).run();
+        new DiffMojoTest.Set(mojo, "failOnChange", true).run();
+        mojo.execute();
+        MatcherAssert.assertThat(
+            "No-change diff should still be written when failOnChange is enabled",
+            Files.readString(diff),
+            Matchers.is(String.format("%s%n", "No structural changes."))
+        );
+    }
+
+    @Test
     void reportsSnapshotReadFailure(@TempDir final Path temp) {
         final DiffMojo mojo = new DiffMojo();
         new DiffMojoTest.Set(

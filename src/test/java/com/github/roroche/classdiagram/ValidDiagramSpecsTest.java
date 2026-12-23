@@ -71,6 +71,18 @@ final class ValidDiagramSpecsTest {
         );
     }
 
+    @Test
+    void rejectsEmptySpecs() {
+        MatcherAssert.assertThat(
+            "An empty specification list should be rejected",
+            Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> new ValidDiagramSpecs(ListOf::new).value()
+            ).getMessage(),
+            Matchers.is("Configure at least one package to analyze")
+        );
+    }
+
     private static void invalidSpecs() throws Exception {
         new ValidDiagramSpecs(
             () -> new ListOf<>(

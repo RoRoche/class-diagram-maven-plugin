@@ -169,6 +169,17 @@ final class ReflectedArchitectureSnapshotTest {
         );
     }
 
+    @Test
+    void ignoresExternalObjectTypes() {
+        MatcherAssert.assertThat(
+            "External object types should not create dependencies",
+            new ReflectedArchitectureSnapshot(
+                new ListOf<>(ReflectedArchitectureSnapshotTest.ExternalObjectHolder.class)
+            ).value().dependencies(),
+            Matchers.empty()
+        );
+    }
+
     /**
      * Contract fixture.
      *
@@ -298,6 +309,24 @@ final class ReflectedArchitectureSnapshotTest {
             final int marker
         ) {
             // Fixture constructor.
+        }
+    }
+
+    /**
+     * External object fixture.
+     *
+     * @since 0.0.5
+     */
+    private static final class ExternalObjectHolder {
+
+        /**
+         * External type fixture.
+         */
+        private final String label = "";
+
+        @SuppressWarnings("unused")
+        String label() {
+            return this.label;
         }
     }
 }

@@ -108,6 +108,22 @@ final class SnapshotMojoTest {
     }
 
     @Test
+    void allowsEmptyScanWhenConfigured(@TempDir final Path temp) throws Exception {
+        final SnapshotMojo mojo = new SnapshotMojoTest.Mojo(
+            temp,
+            new SnapshotMojoTest.CompileProject()
+        ).value();
+        new SnapshotMojoTest.FieldAsList<String>(mojo, "packages").add("absent.example");
+        new SnapshotMojoTest.Set(mojo, "failOnEmpty", false).run();
+        mojo.execute();
+        MatcherAssert.assertThat(
+            "Empty scans should be accepted when failOnEmpty is disabled",
+            Files.readString(temp.resolve("class-diagram.snapshot.txt")),
+            Matchers.is(String.format("%s%n", "# class-diagram snapshot v1"))
+        );
+    }
+
+    @Test
     void rejectsNamedDiagramWithoutPackages(@TempDir final Path temp) throws Exception {
         final SnapshotMojo mojo = new SnapshotMojoTest.Mojo(
             temp,
