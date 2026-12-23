@@ -29,19 +29,14 @@ import java.util.List;
 /**
  * Scanned specification.
  *
+ * @param spec Diagram specification.
+ * @param classes Discovered classes.
  * @since 0.0.5
  */
-public final class ScannedSpecification implements ScannedSpec {
-
-    /**
-     * Diagram specification.
-     */
-    private final DiagramSpec spec;
-
-    /**
-     * Discovered classes.
-     */
-    private final List<Class<?>> classes;
+public record ScannedSpecification(
+    DiagramSpec spec,
+    List<Class<?>> classes
+) implements ScannedSpec {
 
     /**
      * Constructor.
@@ -56,15 +51,5 @@ public final class ScannedSpecification implements ScannedSpec {
     ) {
         this.spec = spec;
         this.classes = List.copyOf(classes);
-    }
-
-    @Override
-    public DiagramSpec spec() {
-        return this.spec;
-    }
-
-    @Override
-    public List<Class<?>> classes() {
-        return this.classes;
     }
 }

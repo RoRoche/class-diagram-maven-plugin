@@ -77,7 +77,7 @@ final class ValidDiagramSpecsTest {
             "An empty specification list should be rejected",
             Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> new ValidDiagramSpecs(ListOf::new).value()
+                new ValidDiagramSpecs(ListOf::new)::value
             ).getMessage(),
             Matchers.is("Configure at least one package to analyze")
         );
