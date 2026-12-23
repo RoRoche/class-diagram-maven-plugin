@@ -286,7 +286,6 @@ Null-safety violations in production or test sources fail compilation.
 Keep new project packages under this namespace, or update `NullAway:AnnotatedPackages` in `pom.xml` when renaming it.
 Prefer non-null APIs and fix violations instead of adding broad suppressions.
 NullAway checks dereferences, arguments, return values and field initialization.
-This complements the `youshallnotpass` rule against explicit `null` usage.
 NullAway stays on the compiler processor path and adds no runtime dependency to the library.
 
 #### SpotBugs
