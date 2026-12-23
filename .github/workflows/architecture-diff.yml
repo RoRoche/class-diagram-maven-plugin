@@ -40,6 +40,7 @@ jobs:
           git worktree add ../base "${{ github.event.pull_request.base.sha }}"
           (
             cd ../base
+            mkdir -p target/class-diagrams
             if [ -f src/main/java/com/github/roroche/classdiagram/SnapshotMojo.java ]; then
               mvn -B -ntp -DskipTests compile com.github.roroche:class-diagram-maven-plugin:0.0.1-SNAPSHOT:snapshot \
                 -DclassDiagram.snapshotFile=target/class-diagrams/base.snapshot.txt
