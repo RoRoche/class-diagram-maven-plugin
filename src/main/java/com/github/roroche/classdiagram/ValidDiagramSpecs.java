@@ -53,7 +53,7 @@ public final class ValidDiagramSpecs implements Scalar<List<DiagramSpec>> {
         final List<DiagramSpec> value = this.specs.value();
         boolean invalid = value.isEmpty();
         if (!invalid) {
-            invalid = ValidDiagramSpecs.hasSpecWithoutPackage(value);
+            invalid = new SpecWithoutPackages(value).value();
         }
         if (invalid) {
             throw new IllegalArgumentException(
@@ -61,16 +61,5 @@ public final class ValidDiagramSpecs implements Scalar<List<DiagramSpec>> {
             );
         }
         return value;
-    }
-
-    private static boolean hasSpecWithoutPackage(final List<DiagramSpec> values) {
-        boolean found = false;
-        for (final DiagramSpec spec : values) {
-            if (spec.packages().isEmpty()) {
-                found = true;
-                break;
-            }
-        }
-        return found;
     }
 }
