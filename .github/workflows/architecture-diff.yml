@@ -40,8 +40,12 @@ jobs:
           git worktree add ../base "${{ github.event.pull_request.base.sha }}"
           (
             cd ../base
-            mvn -B -ntp -DskipTests compile com.github.roroche:class-diagram-maven-plugin:0.0.1-SNAPSHOT:snapshot \
-              -DclassDiagram.snapshotFile=target/class-diagrams/base.snapshot.txt
+            if [ -f src/main/java/com/github/roroche/classdiagram/SnapshotMojo.java ]; then
+              mvn -B -ntp -DskipTests compile com.github.roroche:class-diagram-maven-plugin:0.0.1-SNAPSHOT:snapshot \
+                -DclassDiagram.snapshotFile=target/class-diagrams/base.snapshot.txt
+            else
+              printf '%s\n' '# class-diagram snapshot v1' > target/class-diagrams/base.snapshot.txt
+            fi
           )
           cp ../base/target/class-diagrams/base.snapshot.txt target/class-diagrams/base.snapshot.txt
           git worktree remove ../base --force
