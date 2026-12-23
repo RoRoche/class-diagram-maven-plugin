@@ -71,13 +71,15 @@ final class ValidDiagramSpecsTest {
         );
     }
 
+    @SuppressWarnings("PMD.UnnecessaryLocalRule")
     @Test
     void rejectsEmptySpecs() {
+        final ValidDiagramSpecs specs = new ValidDiagramSpecs(ListOf::new);
         MatcherAssert.assertThat(
             "An empty specification list should be rejected",
             Assertions.assertThrows(
                 IllegalArgumentException.class,
-                new ValidDiagramSpecs(ListOf::new)::value
+                specs::value
             ).getMessage(),
             Matchers.is("Configure at least one package to analyze")
         );
