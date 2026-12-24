@@ -31,7 +31,7 @@ import java.util.List;
  *
  * @param spec Diagram specification.
  * @param classes Discovered classes.
- * @since 0.0.5
+ * @since 0.0.6
  */
 public record ScannedSpecification(
     DiagramSpec spec,

@@ -35,7 +35,7 @@ import org.cactoos.scalar.Unchecked;
 /**
  * Scanned classes for each diagram specification.
  *
- * @since 0.0.5
+ * @since 0.0.6
  */
 public final class ScannedDiagramSpecs implements Scalar<List<ScannedSpec>> {
 

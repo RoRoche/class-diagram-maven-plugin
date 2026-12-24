@@ -29,7 +29,7 @@ import java.util.List;
 /**
  * Scanned specification with discovered classes.
  *
- * @since 0.0.5
+ * @since 0.0.6
  */
 public interface ScannedSpec {
 
