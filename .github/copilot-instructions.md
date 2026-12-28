@@ -46,7 +46,7 @@ mise run lint-fix
 
 Husky hooks are active after `mise run setup`:
 
-- `.husky/pre-commit` runs `mise run lint`
+- `.husky/pre-commit` runs `mise run lint:staged`
 - `.husky/commit-msg` runs `npx commitlint --edit "$1"`
 
 ## High-level architecture
