@@ -61,7 +61,7 @@ jobs:
             -DclassDiagram.diffFile=target/class-diagrams/pr-architecture.diff.txt
 
       - name: Publish architecture diff in pull request
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require('fs');
